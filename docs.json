@@ -200,6 +200,21 @@
       "source": "/account/integrations",
       "destination": "/integrations/overview",
       "permanent": true
+    },
+    {
+      "source": "/webhooks",
+      "destination": "/analytics/webhooks",
+      "permanent": true
+    },
+    {
+      "source": "/smtp/setup",
+      "destination": "/get-started/smtp-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/mail/send",
+      "destination": "/api-reference/send-email",
+      "permanent": true
     }
   ],
   "description": "turboSMTP developer docs: send transactional and marketing email via SMTP relay or Email API. Italian provider with EU servers and GDPR compliance.",
