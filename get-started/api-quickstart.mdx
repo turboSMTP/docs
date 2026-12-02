@@ -1,0 +1,77 @@
+---
+title: "Send Your First Email With the turboSMTP API"
+sidebarTitle: "API Quickstart"
+description: "Send a test order confirmation with cURL or Node.js, read the turboSMTP API response, and check whether the recipient's mail server accepted the message."
+keywords: [email API quickstart, transactional email, turboSMTP, cURL, Node.js]
+---
+
+import SendOrderConfirmation from '../snippets/send-order-confirmation.mdx';
+
+Send an order confirmation to an inbox you control, then check its delivery status in turboSMTP. You can run the example from your terminal with cURL or from a Node.js script.
+
+## Before you start
+
+- Use an active turboSMTP account. If you need one, [register and activate your Free account](/get-started/free-trial). Free accounts can require review before sending.
+- Choose a sender address on a domain you control. If you need to set up authenticated sending, follow the [domain authentication guide](/deliverability/spf-dkim-dmarc).
+- Use Bash and either cURL 7.76 or later, or Node.js 22 or later. For an existing SMTP mailer, follow [SMTP setup](/get-started/smtp-configuration).
+
+<Steps>
+<Step title="Create a Consumer Key and Secret">
+
+In the [dashboard](https://dashboard.serversmtp.com), open **Settings → Integrations → API Keys → Edit**. Create a key with **HTTP API Sending** enabled and save the **Consumer Secret** securely. The dashboard shows it only when you create the key.
+
+Run these commands in Bash. When prompted, paste the credentials into your terminal.
+
+```bash Terminal
+read -r -p 'Consumer Key: ' TURBOSMTP_CONSUMER_KEY
+read -rs -p 'Consumer Secret: ' TURBOSMTP_CONSUMER_SECRET
+printf '\n'
+export TURBOSMTP_CONSUMER_KEY TURBOSMTP_CONSUMER_SECRET
+```
+
+Keep these credentials on your server or in your local shell. See [API key management](/get-started/api-keys) for permissions and rotation.
+
+</Step>
+<Step title="Choose your sending region">
+
+The example uses `https://api.turbo-smtp.com/api/v2` for Global sending. To use the EU endpoint, run the following in the same shell.
+
+```bash Terminal
+export TURBOSMTP_API_BASE_URL='https://api.eu.turbo-smtp.com/api/v2'
+```
+
+turboSMTP is an Italian company with its own European servers. The [hosts guide](/api-reference/base-urls) covers the API and SMTP routes, including `pro.eu.turbo-smtp.com` for EU SMTP.
+
+</Step>
+<Step title="Send a test email">
+
+Replace `orders@example.com` with your sender address and `you@example.net` with an inbox you control. Run the cURL example in the same Bash session. For Node.js, save the JavaScript example as `send.mjs`, then run `node send.mjs` from that session.
+
+<SendOrderConfirmation />
+
+A `200 OK` response means turboSMTP accepted the message and queued it for sending. Save the `mid`, which is the message ID.
+
+```json Example response
+{
+  "message": "OK",
+  "mid": 1475205839938715648
+}
+```
+
+</Step>
+<Step title="Check delivery">
+
+Open **Analytics → Overview** in the [dashboard](https://dashboard.serversmtp.com). Find the test message using the date, recipient, and subject. **NEW** means queued. **SUCCESS** means the recipient's mail server accepted it. Check your test inbox to confirm where the message arrived.
+
+To look up the message programmatically, use [`GET /analytics/{Id}`](/api-reference/analytics#get-one-record) with the returned `mid` and credentials with **Statistics & Management APIs** enabled.
+
+</Step>
+</Steps>
+
+## If the request fails
+
+- **401 Unauthorized**. Check both credentials and confirm the key has **HTTP API Sending** enabled.
+- **400 Bad Request**. Check that you replaced both example addresses and supplied a subject. Read the API error message for the field to correct.
+- **Accepted but missing from the inbox**. Check the [delivery status and failure reason](/analytics/statistics-dashboard#email-records) in Analytics.
+
+For other errors, see [Common Errors](/troubleshooting/common-errors). Once your test works, explore [examples in other languages](/sending/code-examples) or [connect delivery webhooks](/analytics/webhooks).

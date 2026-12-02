@@ -33,6 +33,7 @@
             "icon": "rocket",
             "pages": [
               "introduction",
+              "get-started/api-quickstart",
               "get-started/free-trial",
               "get-started/smtp-configuration",
               "get-started/api-keys"
