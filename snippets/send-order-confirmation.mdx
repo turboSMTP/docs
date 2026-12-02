@@ -1,0 +1,47 @@
+<CodeGroup>
+
+```bash cURL
+default_api_base="https://api.turbo-smtp.com/api/v2"
+api_base="${TURBOSMTP_API_BASE_URL:-$default_api_base}"
+
+curl --silent --show-error --fail-with-body \
+  "$api_base/mail/send" \
+  -H "consumerKey: $TURBOSMTP_CONSUMER_KEY" \
+  -H "consumerSecret: $TURBOSMTP_CONSUMER_SECRET" \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "from": "orders@example.com",
+    "to": "you@example.net",
+    "subject": "Order #1042 confirmed",
+    "content": "Thanks! We will email when it ships."
+  }'
+```
+
+```javascript Node.js
+const apiBase = process.env.TURBOSMTP_API_BASE_URL ??
+  "https://api.turbo-smtp.com/api/v2";
+
+const response = await fetch(`${apiBase}/mail/send`, {
+  method: "POST",
+  headers: {
+    consumerKey: process.env.TURBOSMTP_CONSUMER_KEY,
+    consumerSecret: process.env.TURBOSMTP_CONSUMER_SECRET,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    from: "orders@example.com",
+    to: "you@example.net",
+    subject: "Order #1042 confirmed",
+    content: "Thanks! We will email when it ships.",
+  }),
+});
+
+const body = await response.text();
+if (!response.ok) {
+  throw new Error(`Send failed (${response.status}): ${body}`);
+}
+
+console.log(body);
+```
+
+</CodeGroup>
