@@ -1,7 +1,7 @@
 ---
 title: "Send Email from Symfony with the turboSMTP Mailer Bridge"
 sidebarTitle: "Symfony Mailer"
-description: "Check the upcoming Symfony 8.2 turboSMTP bridge and configure standard SMTP with Consumer Key and Consumer Secret today."
+description: "Send email from Symfony through the turboSMTP HTTP API or SMTP relay, with Global and EU endpoint examples."
 keywords:
   - "symfony mailer"
   - "symfony turbosmtp"
@@ -11,29 +11,19 @@ keywords:
   - "mailer dsn"
 ---
 
-**Status: Merged upstream for the upcoming Symfony 8.2 release.** The bridge source supports the HTTP API, SMTP relay, EU endpoints, and delivery webhooks through Symfony's RemoteEvent component.
+**Status: Available.** The official turboSMTP Mailer bridge was released with [Symfony 8.2](https://symfony.com/releases/8.2) and is available on [Packagist](https://packagist.org/packages/symfony/turbo-smtp-mailer). It supports the HTTP API, SMTP relay, Global and EU endpoints, and delivery webhooks.
 
-<Note>
-  Checked on 27 October 2026: [Symfony 8.2 is under development](https://symfony.com/releases/8.2), with release planned for November 2026. [Packagist currently lists a development version](https://packagist.org/packages/symfony/turbo-smtp-mailer). The bridge configuration below is for that upcoming release.
-</Note>
+## Install the bridge
 
-## Use standard SMTP today
+Version 8.2 of the bridge requires PHP 8.4.1 or later and `symfony/mailer` 7.4 or 8.x.
 
-Existing Symfony Mailer versions can use turboSMTP through their built-in SMTP transport:
+For the **HTTP API** transport, install the bridge and [Symfony HttpClient](https://symfony.com/doc/current/mailer.html#using-a-3rd-party-transport):
 
-```bash .env
-# Global, STARTTLS on port 587
-MAILER_DSN=smtp://KEY:SECRET@pro.turbo-smtp.com:587
-
-# EU, STARTTLS on port 587
-MAILER_DSN=smtp://KEY:SECRET@pro.eu.turbo-smtp.com:587
+```bash
+composer require symfony/turbo-smtp-mailer symfony/http-client
 ```
 
-Use your Consumer Key as `KEY` and Consumer Secret as `SECRET`. URL-encode credentials that contain reserved URI characters. Both hosts support STARTTLS on 587 or 2525 and implicit TLS on 465 or 25025; port 25 is also available.
-
-## Install the bridge after its stable release
-
-Once a stable version is published and compatible with your application:
+For the **SMTP** transport, install only the bridge:
 
 ```bash
 composer require symfony/turbo-smtp-mailer
@@ -41,7 +31,7 @@ composer require symfony/turbo-smtp-mailer
 
 ## Choose a transport
 
-Set `MAILER_DSN` in your `.env` file. Replace `KEY` and `SECRET` with your [Consumer Key and Consumer Secret](/get-started/api-keys).
+Set `MAILER_DSN` in your `.env` file. Replace `KEY` and `SECRET` with your [Consumer Key and Consumer Secret](/get-started/api-keys). URL-encode credentials that contain reserved URI characters.
 
 ```bash .env
 # HTTP API, Global
@@ -78,7 +68,21 @@ $mailer->send($email);
 
 ## Delivery events
 
-The upcoming bridge includes a `turbosmtp` webhook parser and RemoteEvent converter. Configure the callback under **Settings → Notifications → Webhooks → Edit**, subject to your plan and event availability. Requests are unsigned; configure HTTP Basic credentials in the callback URL and the matching route secret. See [webhooks](/analytics/webhooks).
+The bridge includes a `turbosmtp` webhook parser and RemoteEvent converter. Configure the callback under **Settings → Notifications → Webhooks → Edit**, subject to your plan and event availability. Requests are unsigned; configure HTTP Basic credentials in the callback URL and the matching route secret. See [webhooks](/analytics/webhooks).
+
+## Use standard SMTP without the bridge
+
+If your application cannot install the bridge, use Symfony Mailer's built-in SMTP transport:
+
+```bash .env
+# Global, STARTTLS on port 587
+MAILER_DSN=smtp://KEY:SECRET@pro.turbo-smtp.com:587
+
+# EU, STARTTLS on port 587
+MAILER_DSN=smtp://KEY:SECRET@pro.eu.turbo-smtp.com:587
+```
+
+Use your Consumer Key as `KEY` and Consumer Secret as `SECRET`. URL-encode credentials that contain reserved URI characters. Both hosts support STARTTLS on 587 or 2525 and implicit TLS on 465 or 25025; port 25 is also available.
 
 ## Resources
 
